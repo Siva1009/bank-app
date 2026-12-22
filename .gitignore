@@ -1,0 +1,39 @@
+# Compiled Java files
+*.class
+
+# Build folders
+target/
+build/
+out/
+
+# IDE files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+
+# Database credentials
+.env
+.env.*
+!.env.example
+application-local.properties
+*.local.properties
+
+# Logs
+*.log
+
+# Temporary files
+*.bak
+*.swp
+tmp/
+scratch/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+# Local Java and MySQL installations
+oracleJdk-25/
+mysql-connector-j-8.4.0/
