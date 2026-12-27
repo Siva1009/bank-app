@@ -1,48 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OOP Bank - Login</title>
-    <link rel="stylesheet" href="styles.css">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="OOP Bank Management Application">
+
+    <title>OOP Bank - Banking Application</title>
+    <link rel="stylesheet" href="./styles/tokens.css">
+    <link rel="stylesheet" href="./styles/styles.css">
+
 </head>
+
 <body>
 
-    <div class="login-container">
-        <h1>OOP Bank</h1>
-        <p>Welcome to Online Banking</p>
+    <div id="app"></div>
 
-        <form id="loginForm">
-            <label for="username">Username</label>
-            <input
-                type="text"
-                id="username"
-                placeholder="Enter your username"
-                required
-            >
-
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="Enter your password"
-                required
-            >
-
-            <button type="submit">Login</button>
-        </form>
-
-        <p id="message"></p>
-    </div>
-
-    <script>
-        document.getElementById("loginForm").addEventListener("submit", function(event) {
-            event.preventDefault();
-
-            document.getElementById("message").textContent =
-                "Login interface created. Backend authentication will be connected later.";
-        });
-    </script>
+    <script type="module" src="./main.js"></script>
 
 </body>
+
 </html>
