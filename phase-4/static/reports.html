@@ -1,82 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>OOP Bank - Reports</title>
-    <link rel="stylesheet" href="styles.css">
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
 </head>
+
 <body>
 
-    <div class="dashboard-container">
+    <app-shell brand="OOP Bank" active-route="reports">
 
-        <header>
-            <h1>OOP Bank</h1>
-            <p>Banking Reports and Analytics</p>
-        </header>
+        <main class="container">
 
-        <nav>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="account.html">Accounts</a>
-            <a href="transfer.html">Transfer</a>
-            <a href="reports.html">Reports</a>
-            <a href="index.html">Logout</a>
-        </nav>
+            <h1 class="page-title">Bank Reports</h1>
 
-        <main>
+            <!-- REPORT FILTERS -->
 
-            <h2>Bank Reports</h2>
+            <report-toolbar
+                id="toolbar"
+                threshold="5000"
+                top-n="3">
+            </report-toolbar>
 
-            <div class="dashboard-cards">
 
-                <div class="card">
-                    <h3>Total Accounts</h3>
-                    <p>0</p>
-                </div>
+            <!-- REPORT CHARTS -->
+
+            <section class="grid grid-2"
+                style="margin-bottom:20px;">
 
                 <div class="card">
-                    <h3>Total Deposits</h3>
-                    <p>₹ 0.00</p>
+
+                    <h3>Balance by Account Type</h3>
+
+                    <div
+                        class="bar-chart"
+                        id="bars-totals">
+                    </div>
+
                 </div>
+
 
                 <div class="card">
-                    <h3>Total Withdrawals</h3>
-                    <p>₹ 0.00</p>
+
+                    <h3>Total Deposits by Account Type</h3>
+
+                    <div
+                        class="bar-chart"
+                        id="bars-deposits">
+                    </div>
+
                 </div>
 
-            </div>
+            </section>
 
-            <h2>Transaction Report</h2>
 
-            <div class="card report-card">
+            <!-- HIGH VALUE + TOP TRANSACTIONS -->
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Transaction ID</th>
-                            <th>Account Number</th>
-                            <th>Transaction Type</th>
-                            <th>Amount</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
+            <section class="grid grid-2">
 
-                    <tbody>
-                        <tr>
-                            <td colspan="5">No transactions available yet.</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div>
 
-            </div>
+                    <h2>High-Value Accounts</h2>
 
-            <a href="dashboard.html" class="back-button">
-                Back to Dashboard
-            </a>
+                    <accounts-table
+                        id="high-value"
+                        no-create
+                        loading>
+                    </accounts-table>
+
+                </div>
+
+
+                <div>
+
+                    <h2>Top Transactions</h2>
+
+                    <statement-ledger
+                        id="top-tx"
+                        currency="₹">
+                    </statement-ledger>
+
+                </div>
+
+            </section>
+
+            <pre
+                id="reportMessage"
+                role="status"
+                aria-live="polite">
+            </pre>
 
         </main>
 
-    </div>
+    </app-shell>
+
+
+    <script
+        type="module"
+        src="js/page-reports.js">
+    </script>
 
 </body>
+
 </html>

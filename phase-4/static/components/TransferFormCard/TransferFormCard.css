@@ -1,0 +1,179 @@
+/* =========================================
+   TRANSFER FORM CARD - PHASE 6
+   ========================================= */
+
+:host {
+    display: block;
+    width: 100%;
+    font-family: var(--font-family, Arial, sans-serif);
+    color: var(--color-text, #0f172a);
+}
+
+.transfer-card {
+
+    background: var(--color-surface, white);
+
+    padding: var(--space-6, 24px);
+
+    border-radius: var(--radius-lg, 12px);
+
+    box-shadow: var(--shadow-md);
+
+    max-width: 600px;
+
+    margin: 20px auto;
+
+}
+
+h2 {
+
+    color: var(--color-primary, #2563eb);
+
+    margin-bottom: 10px;
+
+}
+
+.description {
+
+    color: var(--color-text-muted);
+
+    margin-bottom: 25px;
+
+    font-size: var(--font-sm);
+
+}
+
+.field {
+
+    display: flex;
+
+    flex-direction: column;
+
+    margin-bottom: 20px;
+
+}
+
+label {
+
+    font-weight: bold;
+
+    margin-bottom: 8px;
+
+}
+
+input,
+select {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid var(--color-border);
+
+    border-radius: var(--radius-md);
+
+    font-size: var(--font-md);
+
+    background: var(--color-surface);
+
+    color: var(--color-text);
+
+}
+
+input:focus,
+select:focus {
+
+    outline: none;
+
+    border-color: var(--color-border-focus);
+
+}
+
+button {
+
+    width: 100%;
+
+    padding: 14px;
+
+    background: var(--color-primary);
+
+    color: white;
+
+    border: none;
+
+    border-radius: var(--radius-md);
+
+    font-size: var(--font-md);
+
+    cursor: pointer;
+
+    transition: var(--transition-fast);
+
+}
+
+button:hover:not(:disabled) {
+
+    background: var(--color-primary-hover);
+
+}
+
+button:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+.message {
+
+    padding: 12px;
+
+    margin-bottom: 15px;
+
+    border-radius: var(--radius-md);
+
+    font-size: var(--font-sm);
+
+}
+
+.message:empty {
+
+    display: none;
+
+}
+
+.message--success {
+
+    background: var(--color-success-bg);
+
+    color: var(--color-success);
+
+}
+
+.message--error {
+
+    background: var(--color-danger-bg);
+
+    color: var(--color-danger);
+
+}
+
+.message--info {
+
+    background: var(--color-info-bg);
+
+    color: var(--color-info);
+
+}
+
+
+@media (max-width: 480px) {
+
+    .transfer-card {
+
+        padding: 18px;
+
+    }
+
+}

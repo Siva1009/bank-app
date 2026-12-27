@@ -1,57 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OOP Bank - Accounts</title>
-    <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="OOP Bank account statement and transaction history">
+
+    <title>Account Statement | OOP Bank</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
 </head>
+
 <body>
 
-    <div class="dashboard-container">
+    <app-shell brand="OOP Bank" active-route="accounts">
 
-        <header>
-            <h1>OOP Bank</h1>
-            <p>Account Management</p>
-        </header>
+        <main class="dashboard-page">
 
-        <nav>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="account.html">Accounts</a>
-            <a href="transfer.html">Transfer</a>
-            <a href="reports.html">Reports</a>
-            <a href="index.html">Logout</a>
-        </nav>
+            <section class="page-heading">
+                <h1>Account Statement</h1>
+                <p>View your account details and transaction history.</p>
+            </section>
 
-        <main>
-            <h2>My Bank Accounts</h2>
-
-            <div class="card">
-                <h3>Savings Account</h3>
-                <p>Account Number: Not connected</p>
-                <p>Account Holder: Not connected</p>
-                <p>Balance: ₹ 0.00</p>
-                <p>Status: Awaiting backend connection</p>
+            <div
+                id="accountMessage"
+                class="dashboard-message"
+                role="status"
+                aria-live="polite">
             </div>
 
-            <br>
+            <section id="accountDetails" class="dashboard-accounts">
+                <p>Loading account details...</p>
+            </section>
 
-            <div class="card">
-                <h3>Current Account</h3>
-                <p>Account Number: Not connected</p>
-                <p>Account Holder: Not connected</p>
-                <p>Balance: ₹ 0.00</p>
-                <p>Status: Awaiting backend connection</p>
-            </div>
+            <section class="dashboard-accounts">
 
-            <br>
+                <div class="page-heading">
+                    <h2>Transaction History</h2>
+                    <p>Review and export your account transactions.</p>
+                </div>
 
-            <a href="dashboard.html" class="back-button">
-                Back to Dashboard
-            </a>
+                <statement-ledger
+                    id="statementLedger"
+                    highlight-top="3">
+                </statement-ledger>
+
+            </section>
+
         </main>
 
-    </div>
+    </app-shell>
+
+    <script type="module" src="js/page-account.js"></script>
 
 </body>
 </html>
