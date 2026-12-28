@@ -1,0 +1,205 @@
+/* =========================================
+   BANK APPLICATION - PHASE 5
+   DESIGN TOKENS
+   ========================================= */
+
+:root {
+
+    /* Primary Colors */
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-secondary: #64748b;
+
+    /* Background Colors */
+    --color-background: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-alt: #f1f5f9;
+
+    /* Text Colors */
+    --color-text: #0f172a;
+    --color-text-muted: #64748b;
+    --color-text-light: #94a3b8;
+
+    /* Status Colors */
+    --color-success: #16a34a;
+    --color-success-bg: #dcfce7;
+
+    --color-danger: #dc2626;
+    --color-danger-bg: #fee2e2;
+
+    --color-warning: #d97706;
+    --color-warning-bg: #fef3c7;
+
+    --color-info: #0284c7;
+    --color-info-bg: #e0f2fe;
+
+    /* Borders */
+    --color-border: #e2e8f0;
+    --color-border-focus: #2563eb;
+
+    /* Typography */
+    --font-family: Arial, Helvetica, sans-serif;
+
+    --font-xs: 12px;
+    --font-sm: 14px;
+    --font-md: 16px;
+    --font-lg: 20px;
+    --font-xl: 24px;
+    --font-2xl: 32px;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    /* Transitions */
+    --transition-fast: 0.2s ease;
+
+}
+
+
+/* =========================================
+   PHASE 5 - FORM STATES
+   ========================================= */
+
+/* Success Banner */
+
+.banner-success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+}
+
+
+/* Error Banner */
+
+.banner-error {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+}
+
+
+/* Warning Banner */
+
+.banner-warning {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+    border: 1px solid var(--color-warning);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+}
+
+
+/* Field Error */
+
+.field-error {
+    color: var(--color-danger);
+    font-size: var(--font-xs);
+    margin-top: var(--space-1);
+}
+
+
+/* Invalid Input */
+
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    outline-color: var(--color-danger);
+}
+
+
+/* Disabled Button */
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Loading Spinner */
+
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Accessible hidden content */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   STATUS BADGES
+   ========================================= */
+
+.badge-success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.badge-danger {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+.badge-warning {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+.badge-info {
+    background: var(--color-info-bg);
+    color: var(--color-info);
+}
+/* =========================================
+   PHASE 6 - COMPONENT TOKENS
+   ========================================= */
+
+:root {
+    --skeleton-bg: linear-gradient(
+        90deg,
+        #e5e7eb 25%,
+        #f3f4f6 37%,
+        #e5e7eb 63%
+    );
+
+    --z-shell: 20;
+    --z-modal: 100;
+    --shell-max-width: 1200px;
+}

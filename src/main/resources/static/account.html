@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OOP Bank account statement and transaction history">
+
+    <title>Account Statement | OOP Bank</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+
+<body>
+
+    <app-shell brand="OOP Bank" active-route="accounts">
+
+        <main class="dashboard-page">
+
+            <section class="page-heading">
+                <h1>Account Statement</h1>
+                <p>View your account details and transaction history.</p>
+            </section>
+
+            <div
+                id="accountMessage"
+                class="dashboard-message"
+                role="status"
+                aria-live="polite">
+            </div>
+
+            <section id="accountDetails" class="dashboard-accounts">
+                <p>Loading account details...</p>
+            </section>
+
+            <section class="dashboard-accounts">
+
+                <div class="page-heading">
+                    <h2>Transaction History</h2>
+                    <p>Review and export your account transactions.</p>
+                </div>
+
+                <statement-ledger
+                    id="statementLedger"
+                    highlight-top="3">
+                </statement-ledger>
+
+            </section>
+
+        </main>
+
+    </app-shell>
+
+    <script type="module" src="js/page-account.js"></script>
+
+</body>
+</html>

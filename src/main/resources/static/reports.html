@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OOP Bank - Reports</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+
+<body>
+
+    <app-shell brand="OOP Bank" active-route="reports">
+
+        <main class="container">
+
+            <h1 class="page-title">Bank Reports</h1>
+
+            <!-- REPORT FILTERS -->
+
+            <report-toolbar
+                id="toolbar"
+                threshold="5000"
+                top-n="3">
+            </report-toolbar>
+
+
+            <!-- REPORT CHARTS -->
+
+            <section class="grid grid-2"
+                style="margin-bottom:20px;">
+
+                <div class="card">
+
+                    <h3>Balance by Account Type</h3>
+
+                    <div
+                        class="bar-chart"
+                        id="bars-totals">
+                    </div>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Total Deposits by Account Type</h3>
+
+                    <div
+                        class="bar-chart"
+                        id="bars-deposits">
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- HIGH VALUE + TOP TRANSACTIONS -->
+
+            <section class="grid grid-2">
+
+                <div>
+
+                    <h2>High-Value Accounts</h2>
+
+                    <accounts-table
+                        id="high-value"
+                        no-create
+                        loading>
+                    </accounts-table>
+
+                </div>
+
+
+                <div>
+
+                    <h2>Top Transactions</h2>
+
+                    <statement-ledger
+                        id="top-tx"
+                        currency="₹">
+                    </statement-ledger>
+
+                </div>
+
+            </section>
+
+            <pre
+                id="reportMessage"
+                role="status"
+                aria-live="polite">
+            </pre>
+
+        </main>
+
+    </app-shell>
+
+
+    <script
+        type="module"
+        src="js/page-reports.js">
+    </script>
+
+</body>
+
+</html>
