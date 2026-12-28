@@ -149,6 +149,20 @@ public abstract class Account {
                 )
         );
     }
+    public void recordTransfer(
+        TransactionType type,
+        double amount,
+        String description) {
+
+    if (type != TransactionType.TRANSFER_IN
+            && type != TransactionType.TRANSFER_OUT) {
+        throw new IllegalArgumentException(
+                "Only transfer transaction types are allowed"
+        );
+    }
+
+    addTransaction(type, amount, description);
+}
 
     protected void validateAmount(double amount) {
 
