@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transfer - OOP Bank</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+
+<body>
+
+    <app-shell brand="OOP Bank" active-route="transfer">
+
+        <main class="container">
+
+            <h1 class="page-title">New Transfer</h1>
+
+            <section class="grid grid-2">
+
+                <div class="card">
+
+                    <transfer-form-card
+                        id="transfer">
+                    </transfer-form-card>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Transfer Summary</h3>
+
+                    <p class="muted">
+                        A transfer is atomic. If the source account
+                        cannot cover the amount, no money moves.
+                    </p>
+
+                    <p class="muted">
+                        Duplicate submissions are prevented
+                        using an idempotency key.
+                    </p>
+
+                    <pre id="last-transfer"></pre>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </app-shell>
+
+    <script type="module" src="js/page-transfer.js"></script>
+
+</body>
+
+</html>

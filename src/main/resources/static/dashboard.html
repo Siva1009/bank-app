@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OOP Bank - Dashboard</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+
+<body>
+
+    <app-shell>
+
+        <main class="dashboard-page">
+
+            <!-- PAGE HEADER -->
+
+            <section class="page-heading">
+
+                <h1>Dashboard</h1>
+
+                <p>
+                    Welcome back! Here's your banking overview.
+                </p>
+
+            </section>
+
+            <!-- STATUS MESSAGE -->
+
+            <div
+                id="dashboardMessage"
+                class="dashboard-message"
+                role="status"
+                aria-live="polite">
+            </div>
+
+            <!-- KPI CARDS -->
+
+            <section class="dashboard-kpis">
+
+                <kpi-card
+                    id="totalBalance"
+                    label="Total Balance"
+                    value="₹0.00"
+                    icon="💰"
+                    trend="Across all accounts">
+                </kpi-card>
+
+                <kpi-card
+                    id="totalAccounts"
+                    label="Total Accounts"
+                    value="0"
+                    icon="🏦"
+                    trend="Active bank accounts">
+                </kpi-card>
+
+                <kpi-card
+                    id="totalDeposits"
+                    label="Total Deposits"
+                    value="₹0.00"
+                    icon="📈"
+                    trend="Total deposited amount">
+                </kpi-card>
+
+                <kpi-card
+                    id="totalTransactions"
+                    label="Total Transactions"
+                    value="0"
+                    icon="💳"
+                    trend="Across all accounts">
+                </kpi-card>
+
+            </section>
+
+            <!-- ACCOUNTS TABLE -->
+
+            <section class="dashboard-accounts">
+
+                <accounts-table
+                    id="accountsTable"
+                    title="My Bank Accounts">
+                </accounts-table>
+
+            </section>
+
+            <!-- CREATE ACCOUNT DRAWER -->
+
+            <modal-drawer
+                id="createAccountDrawer"
+                title="Create New Account"
+                size="medium">
+
+                <form
+                    id="createAccountForm"
+                    class="create-account-form">
+
+                    <label for="accountType">
+                        Account Type
+                    </label>
+
+                    <select id="accountType" required>
+
+                        <option value="">Select Account Type</option>
+
+                        <option value="SAVINGS">
+                            Savings Account
+                        </option>
+
+                        <option value="CURRENT">
+                            Current Account
+                        </option>
+
+                    </select>
+
+                    <button type="submit">
+                        Create Account
+                    </button>
+
+                </form>
+
+            </modal-drawer>
+
+            <!-- EDIT ACCOUNT DRAWER -->
+
+            <modal-drawer
+                id="editAccountDrawer"
+                title="Edit Account Details"
+                size="medium">
+
+                <form
+                    id="editAccountForm"
+                    class="create-account-form">
+
+                    <label for="editAccountNumber">
+                        Account Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="editAccountNumber"
+                        readonly>
+
+                    <label for="accountNickname">
+                        Account Nickname
+                    </label>
+
+                    <input
+                        type="text"
+                        id="accountNickname"
+                        placeholder="Example: My Savings Account"
+                        minlength="2"
+                        maxlength="30"
+                        required>
+
+                    <button type="submit">
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </modal-drawer>
+
+        </main>
+
+    </app-shell>
+
+    <!-- PHASE 6 MODULE -->
+
+    <script
+        type="module"
+        src="js/page-dashboard.js">
+    </script>
+
+</body>
+
+</html>
