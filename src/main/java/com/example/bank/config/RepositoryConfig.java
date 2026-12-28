@@ -4,7 +4,7 @@ import com.example.bank.AccountRepository;
 import com.example.bank.InMemoryAccountRepository;
 import com.example.bank.JdbcAccountRepository;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -12,13 +12,20 @@ import org.springframework.context.annotation.Configuration;
 public class RepositoryConfig {
 
     @Bean
-    public AccountRepository accountRepository(
-            @Value("${bank.repository:jdbc}") String mode) {
+    @ConditionalOnProperty(
+            name = "bank.repository",
+            havingValue = "memory"
+    )
+    public AccountRepository inMemoryAccountRepository() {
+        return new InMemoryAccountRepository();
+    }
 
-        if ("memory".equalsIgnoreCase(mode)) {
-            return new InMemoryAccountRepository();
-        }
-
+    @Bean
+    @ConditionalOnProperty(
+            name = "bank.repository",
+            havingValue = "jdbc"
+    )
+    public AccountRepository jdbcAccountRepository() {
         return new JdbcAccountRepository();
     }
 }
