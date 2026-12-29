@@ -6,16 +6,20 @@ import com.example.bank.BankService;
 import com.example.bank.Customer;
 import com.example.bank.web.dto.AccountDto;
 import com.example.bank.web.dto.OpenAccountRequest;
+import com.example.bank.web.dto.PatchAccountRequest;
+import com.example.bank.web.dto.PageResponse;
 import com.example.bank.web.dto.TransactionDto;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.stream.IntStream;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -27,13 +31,53 @@ public class AccountController {
         this.service = service;
     }
 
+    // =====================================================
+    // GET ALL ACCOUNTS - PAGINATION AND FILTERING
+    // =====================================================
+
     @GetMapping
-    public List<AccountDto> list() {
-        return service.getAllAccounts()
-                .stream()
-                .map(AccountDto::from)
-                .toList();
+    public PageResponse<AccountDto> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String accountNumber,
+            @RequestParam(required = false) String customerName,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) BigDecimal minBalance,
+            @RequestParam(required = false) BigDecimal maxBalance) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException(
+                    "Page number cannot be negative"
+            );
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        return PageResponse.from(
+                service.getAccountsPage(
+                        accountNumber,
+                        customerName,
+                        email,
+                        minBalance,
+                        maxBalance,
+                        pageable
+                )
+        );
     }
+
+    // =====================================================
+    // GET SINGLE ACCOUNT
+    // =====================================================
 
     @GetMapping("/{number}")
     public AccountDto get(@PathVariable String number)
@@ -42,17 +86,46 @@ public class AccountController {
         return AccountDto.from(service.getAccount(number));
     }
 
+    // =====================================================
+    // GET PAGINATED ACCOUNT STATEMENT
+    // =====================================================
+
     @GetMapping("/{number}/transactions")
-    public List<TransactionDto> transactions(
-            @PathVariable String number)
+    public PageResponse<TransactionDto> transactions(
+            @PathVariable String number,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
             throws AccountNotFoundException {
 
-        var txs = service.getStatement(number);
+        // Verify account exists.
+        service.getAccount(number);
 
-        return IntStream.range(0, txs.size())
-                .mapToObj(i -> TransactionDto.from(txs.get(i), i))
-                .toList();
+        if (page < 0) {
+            throw new IllegalArgumentException(
+                    "Page number cannot be negative"
+            );
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "timestamp")
+        );
+
+        return PageResponse.from(
+                service.getStatementPage(number, pageable)
+        );
     }
+
+    // =====================================================
+    // OPEN NEW ACCOUNT
+    // =====================================================
 
     @PostMapping
     public ResponseEntity<AccountDto> open(
@@ -70,7 +143,9 @@ public class AccountController {
 
             case "SAVINGS" ->
                     a = service.openSavingsAccount(
-                            c, req.initialDeposit());
+                            c,
+                            req.initialDeposit()
+                    );
 
             case "CURRENT" ->
                     a = service.openCurrentAccount(
@@ -91,6 +166,40 @@ public class AccountController {
                 .status(HttpStatus.CREATED)
                 .body(AccountDto.from(a));
     }
+
+    // =====================================================
+    // UPDATE ACCOUNT - PATCH
+    // =====================================================
+
+    @PatchMapping("/{number}")
+    public AccountDto update(
+            @PathVariable String number,
+            @Valid @RequestBody PatchAccountRequest request)
+            throws AccountNotFoundException {
+
+        return service.patchAccount(
+                number,
+                request.overdraftLimit()
+        );
+    }
+
+    // =====================================================
+    // DELETE ACCOUNT
+    // =====================================================
+
+    @DeleteMapping("/{number}")
+    public ResponseEntity<Void> delete(
+            @PathVariable String number)
+            throws AccountNotFoundException {
+
+        service.deleteAccount(number);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // =====================================================
+    // APPLY INTEREST
+    // =====================================================
 
     @PostMapping("/{number}/interest")
     public AccountDto applyInterest(

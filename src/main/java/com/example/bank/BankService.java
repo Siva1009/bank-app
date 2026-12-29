@@ -1,11 +1,17 @@
 package com.example.bank;
 
 import com.example.bank.service.JpaBankingService;
+import com.example.bank.jpa.entity.TransactionEntity;
+import com.example.bank.web.dto.AccountDto;
+import com.example.bank.web.dto.TransactionDto;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -19,13 +25,11 @@ public class BankService {
     private final AccountRepository repository;
     private final ObjectProvider<JpaBankingService> jpaProvider;
 
-    // Constructor for the original console application
     public BankService(AccountRepository repository) {
         this.repository = repository;
         this.jpaProvider = null;
     }
 
-    // Constructor for the Spring Boot application
     @Autowired
     public BankService(
             AccountRepository repository,
@@ -35,21 +39,22 @@ public class BankService {
         this.jpaProvider = jpaProvider;
     }
 
-    // Get JPA service when available
     private JpaBankingService jpa() {
         return jpaProvider != null
                 ? jpaProvider.getIfAvailable()
                 : null;
     }
 
-    // Get account details
+    // GET ACCOUNT
+
     public Account getAccount(String accountNumber)
             throws AccountNotFoundException {
 
         return repository.findByNumber(accountNumber);
     }
 
-    // Deposit money
+    // DEPOSIT
+
     public void deposit(String accountNumber, double amount)
             throws AccountNotFoundException {
 
@@ -65,7 +70,8 @@ public class BankService {
         repository.save(account);
     }
 
-    // Withdraw money
+    // WITHDRAW
+
     public void withdraw(String accountNumber, double amount)
             throws AccountNotFoundException, InsufficientFundsException {
 
@@ -81,7 +87,8 @@ public class BankService {
         repository.save(account);
     }
 
-    // Transfer money
+    // TRANSFER
+
     public void transfer(String fromAcc, String toAcc, double amount)
             throws AccountNotFoundException, InsufficientFundsException {
 
@@ -114,7 +121,8 @@ public class BankService {
         repository.save(to);
     }
 
-    // Apply interest
+    // APPLY INTEREST
+
     public void applyInterest(String accountNumber)
             throws AccountNotFoundException {
 
@@ -138,7 +146,8 @@ public class BankService {
         repository.save(account);
     }
 
-    // Get top transactions
+    // TOP TRANSACTIONS
+
     public List<Transaction> getTopTransactions(int n) {
 
         JpaBankingService j = jpa();
@@ -157,19 +166,19 @@ public class BankService {
                 .toList();
     }
 
-    // Open savings account
+    // OPEN SAVINGS ACCOUNT
+
     public Account openSavingsAccount(
             Customer customer,
             double initialDeposit) {
 
         Account account = new SavingsAccount(customer, initialDeposit);
-
         repository.save(account);
-
         return account;
     }
 
-    // Open current account
+    // OPEN CURRENT ACCOUNT
+
     public Account openCurrentAccount(
             Customer customer,
             double initialDeposit,
@@ -182,35 +191,53 @@ public class BankService {
         );
 
         repository.save(account);
-
         return account;
     }
 
-    // Check balance
+    // CHECK BALANCE
+
     public double checkBalance(String accountNumber)
             throws AccountNotFoundException {
 
         return repository.findByNumber(accountNumber).getBalance();
     }
 
-    // Get account statement
+    // GET TRANSACTIONS WITH DATABASE IDS
+
+    public List<TransactionEntity> getStatementWithIds(String accountNumber)
+            throws AccountNotFoundException {
+
+        JpaBankingService j = jpa();
+
+        if (j != null) {
+            return j.getTransactionsByAccount(accountNumber);
+        }
+
+        return List.of();
+    }
+
+    // GET STATEMENT
+
     public List<Transaction> getStatement(String accountNumber)
             throws AccountNotFoundException {
 
         return repository.findByNumber(accountNumber).getTransactions();
     }
 
-    // Get all accounts
+    // GET ALL ACCOUNTS
+
     public List<Account> getAllAccounts() {
         return repository.findAll();
     }
 
-    // Get accounts by customer
+    // GET ACCOUNTS BY CUSTOMER
+
     public List<Account> getAccountsByCustomer(String customerId) {
         return repository.findByCustomer(customerId);
     }
 
-    // Get high-value accounts
+    // GET HIGH VALUE ACCOUNTS
+
     public List<Account> getHighValueAccounts(double threshold) {
 
         return repository.findAll().stream()
@@ -222,7 +249,8 @@ public class BankService {
                 .toList();
     }
 
-    // Get total balance by account type
+    // TOTAL BALANCE BY ACCOUNT TYPE
+
     public Map<AccountType, Double> getTotalBalanceByAccountType() {
 
         return repository.findAll().stream()
@@ -233,7 +261,8 @@ public class BankService {
                 ));
     }
 
-    // Get total deposits by account type
+    // TOTAL DEPOSITS BY ACCOUNT TYPE
+
     public Map<AccountType, Double> getTotalDepositsByAccountType() {
 
         JpaBankingService j = jpa();
@@ -258,7 +287,8 @@ public class BankService {
                 ));
     }
 
-    // Get richest account
+    // GET RICHEST ACCOUNT
+
     public Optional<Account> getRichestAccount() {
 
         return repository.findAll().stream()
@@ -267,14 +297,16 @@ public class BankService {
                 );
     }
 
-    // Group accounts by type
+    // GROUP ACCOUNTS BY TYPE
+
     public Map<AccountType, List<Account>> groupAccountsByType() {
 
         return repository.findAll().stream()
                 .collect(Collectors.groupingBy(Account::getType));
     }
 
-    // Get accounts sorted by balance
+    // SORT ACCOUNTS BY BALANCE
+
     public List<Account> getAccountsSortedByBalance() {
 
         return repository.findAll().stream()
@@ -285,7 +317,8 @@ public class BankService {
                 .toList();
     }
 
-    // Calculate total balance for each customer
+    // CUSTOMER TOTAL BALANCE
+
     public Map<String, Double> getCustomerTotalBalance() {
 
         return repository.findAll().stream()
@@ -297,7 +330,8 @@ public class BankService {
                 ));
     }
 
-    // Get top customers by balance
+    // TOP CUSTOMERS BY BALANCE
+
     public List<String> getTopCustomersByBalance(int n) {
 
         return getCustomerTotalBalance().entrySet().stream()
@@ -312,5 +346,121 @@ public class BankService {
                         entry.getValue()
                 ))
                 .toList();
+    }
+
+    // =====================================================
+    // PHASE 10 METHODS
+    // =====================================================
+
+    // GET FILTERED AND PAGINATED ACCOUNTS
+
+    public Page<AccountDto> getAccountsPage(
+            String accountNumber,
+            String customerName,
+            String email,
+            BigDecimal minBalance,
+            BigDecimal maxBalance,
+            Pageable pageable) {
+
+        JpaBankingService j = jpa();
+
+        if (j == null) {
+            throw new IllegalStateException(
+                    "Paginated accounts require JPA repository mode"
+            );
+        }
+
+        return j.getAccountsPage(
+                accountNumber,
+                customerName,
+                email,
+                minBalance,
+                maxBalance,
+                pageable
+        );
+    }
+
+    // UPDATE ACCOUNT
+
+    public AccountDto patchAccount(
+            String accountNumber,
+            Double overdraftLimit)
+            throws AccountNotFoundException {
+
+        JpaBankingService j = jpa();
+
+        if (j == null) {
+            throw new IllegalStateException(
+                    "Account update requires JPA repository mode"
+            );
+        }
+
+        return j.patchAccount(accountNumber, overdraftLimit);
+    }
+
+    // DELETE ACCOUNT
+
+    public void deleteAccount(String accountNumber)
+            throws AccountNotFoundException {
+
+        JpaBankingService j = jpa();
+
+        if (j == null) {
+            throw new IllegalStateException(
+                    "Account deletion requires JPA repository mode"
+            );
+        }
+
+        j.deleteAccount(accountNumber);
+    }
+
+    // PAGINATED ACCOUNT STATEMENT
+
+    public Page<TransactionDto> getStatementPage(
+            String accountNumber,
+            Pageable pageable) {
+
+        JpaBankingService j = jpa();
+
+        if (j == null) {
+            throw new IllegalStateException(
+                    "Paginated statements require JPA repository mode"
+            );
+        }
+
+        return j.getStatementPage(accountNumber, pageable);
+    }
+
+    // PAGINATED TOP TRANSACTIONS
+
+    public Page<TransactionDto> getTopTransactionsPage(
+            Pageable pageable) {
+
+        JpaBankingService j = jpa();
+
+        if (j == null) {
+            throw new IllegalStateException(
+                    "Paginated transactions require JPA repository mode"
+            );
+        }
+
+        return j.getTopTransactionsPage(pageable);
+    }
+
+    // PAGINATED HIGH VALUE ACCOUNTS
+
+    public Page<AccountDto> getHighValuePaged(
+            BigDecimal threshold,
+            Pageable pageable) {
+
+        JpaBankingService j = jpa();
+
+        if (j == null) {
+            throw new IllegalStateException(
+                    "Paginated reports require JPA repository mode"
+            );
+        }
+
+        return j.getHighValuePaged(threshold, pageable);
     }
 }

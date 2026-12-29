@@ -110,7 +110,7 @@ export const routes = [
         name: "open-account",
         path: "/accounts/new",
         render: OpenAccountPage,
-        guards: [requireRole("ADMIN", "TELLER")]
+        guards: [requireRole("ADMIN", "TELLER","CUSTOMER")]
     },
 
 

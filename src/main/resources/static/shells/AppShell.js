@@ -29,7 +29,7 @@ export class AppShell {
 
                         <a href="#/accounts/new"
                            data-route="/accounts/new"
-                           data-role="ADMIN,TELLER">
+                           data-role="ADMIN,TELLER,CUSTOMER">
                             Open Account
                         </a>
 

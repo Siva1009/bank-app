@@ -2,12 +2,20 @@ package com.example.bank.service;
 
 import com.example.bank.*;
 import com.example.bank.jpa.entity.AccountEntity;
+import com.example.bank.jpa.entity.CurrentAccountEntity;
+import com.example.bank.jpa.entity.TransactionEntity;
 import com.example.bank.jpa.mapper.BankMapper;
 import com.example.bank.jpa.repository.AccountJpaRepository;
 import com.example.bank.jpa.repository.TransactionJpaRepository;
+import com.example.bank.jpa.spec.AccountSpecs;
+import com.example.bank.web.dto.AccountDto;
+import com.example.bank.web.dto.TransactionDto;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,7 +89,6 @@ public class JpaBankingService {
             );
         }
 
-        // Lock accounts in a consistent order to reduce deadlocks.
         String first = fromAcc.compareTo(toAcc) <= 0 ? fromAcc : toAcc;
         String second = fromAcc.compareTo(toAcc) <= 0 ? toAcc : fromAcc;
 
@@ -149,6 +156,15 @@ public class JpaBankingService {
                 .toList();
     }
 
+    // GET TRANSACTIONS BY ACCOUNT - WITH DATABASE IDs
+
+    @Transactional(readOnly = true)
+    public List<TransactionEntity> getTransactionsByAccount(
+            String accountNumber) {
+
+        return txRepo.findByAccountNumber(accountNumber);
+    }
+
     // TOTAL DEPOSITS BY ACCOUNT TYPE
 
     @Transactional(readOnly = true)
@@ -165,6 +181,106 @@ public class JpaBankingService {
                                         .doubleValue()
                         )
                 ));
+    }
+
+    // PHASE 10: PAGINATED AND FILTERED ACCOUNTS
+
+    @Transactional(readOnly = true)
+    public Page<AccountDto> getAccountsPage(
+            String accountNumber,
+            String customerName,
+            String email,
+            BigDecimal minBalance,
+            BigDecimal maxBalance,
+            Pageable pageable) {
+
+        Specification<AccountEntity> specification =
+                AccountSpecs.hasAccountNumber(accountNumber)
+                        .and(AccountSpecs.hasCustomerName(customerName))
+                        .and(AccountSpecs.hasCustomerEmail(email))
+                        .and(AccountSpecs.balanceGreaterThanOrEqual(minBalance))
+                        .and(AccountSpecs.balanceLessThanOrEqual(maxBalance));
+
+        return accountRepo.findAll(specification, pageable)
+                .map(AccountDto::fromEntity);
+    }
+
+    // PHASE 10: UPDATE ACCOUNT
+
+    public AccountDto patchAccount(
+            String accountNumber,
+            Double overdraftLimit)
+            throws AccountNotFoundException {
+
+        if (overdraftLimit == null || overdraftLimit < 0) {
+            throw new IllegalArgumentException(
+                    "Overdraft limit must be zero or greater"
+            );
+        }
+
+        AccountEntity entity = lockAndLoad(accountNumber);
+
+        if (!(entity instanceof CurrentAccountEntity current)) {
+            throw new IllegalArgumentException(
+                    "Overdraft limit can only be updated for current accounts"
+            );
+        }
+
+        current.setOverdraftLimit(
+                BigDecimal.valueOf(overdraftLimit)
+        );
+
+        accountRepo.save(current);
+
+        return AccountDto.fromEntity(current);
+    }
+
+    // PHASE 10: DELETE ACCOUNT
+
+    public void deleteAccount(String accountNumber)
+            throws AccountNotFoundException {
+
+        AccountEntity entity = accountRepo.findById(accountNumber)
+                .orElseThrow(
+                        () -> new AccountNotFoundException(accountNumber)
+                );
+
+        accountRepo.delete(entity);
+    }
+
+    // PHASE 10: PAGINATED ACCOUNT STATEMENT
+
+    @Transactional(readOnly = true)
+    public Page<TransactionDto> getStatementPage(
+            String accountNumber,
+            Pageable pageable) {
+
+        return txRepo.findStatementPage(accountNumber, pageable)
+                .map(TransactionDto::fromEntity);
+    }
+
+    // PHASE 10: PAGINATED TOP TRANSACTIONS
+
+    @Transactional(readOnly = true)
+    public Page<TransactionDto> getTopTransactionsPage(
+            Pageable pageable) {
+
+        return txRepo.findTopTransactionsPage(pageable)
+                .map(TransactionDto::fromEntity);
+    }
+
+    // PHASE 10: PAGINATED HIGH-VALUE ACCOUNTS
+
+    @Transactional(readOnly = true)
+    public Page<AccountDto> getHighValuePaged(
+            BigDecimal threshold,
+            Pageable pageable) {
+
+        Specification<AccountEntity> specification =
+                AccountSpecs.balanceGreaterThanOrEqual(threshold);
+
+        return accountRepo.findAll(specification, pageable)
+                .map(AccountDto::fromEntity);
     }
 
     // LOCK AND LOAD ACCOUNT

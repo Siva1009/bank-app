@@ -23,6 +23,17 @@ export async function OpenAccountPage(outlet) {
                     <option value="CURRENT">Current Account</option>
                 </select>
 
+                <label for="initialDeposit">Initial Deposit (₹)</label>
+
+                <input
+                    type="number"
+                    id="initialDeposit"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    placeholder="Enter initial deposit"
+                >
+
                 <button type="submit" id="createButton">
                     Create Account
                 </button>
@@ -45,10 +56,27 @@ export async function OpenAccountPage(outlet) {
         const accountType =
             outlet.querySelector("#accountType").value;
 
+        const initialDeposit = Number(
+            outlet.querySelector("#initialDeposit").value
+        );
+
         const customer = sessionStore.getCustomer();
 
-        if (!customer) {
-            message.textContent = "Please log in again.";
+        if (!customer || !customer.id || !customer.name || !customer.email) {
+            message.textContent =
+                "Customer details are missing. Please log in again.";
+            return;
+        }
+
+        if (!Number.isFinite(initialDeposit) || initialDeposit <= 0) {
+            message.textContent =
+                "Please enter a valid initial deposit.";
+            return;
+        }
+
+        if (accountType === "SAVINGS" && initialDeposit < 1000) {
+            message.textContent =
+                "Savings account requires a minimum deposit of ₹1000.";
             return;
         }
 
@@ -58,18 +86,29 @@ export async function OpenAccountPage(outlet) {
         try {
 
             const result = await bankApi.createAccount({
-                customerId: customer.id,
-                accountType
+
+                customer: {
+                    id: customer.id,
+                    name: customer.name,
+                    email: customer.email
+                },
+
+                accountType,
+
+                initialDeposit
+
             });
 
             message.textContent =
-                "Account created successfully!";
+                `Account ${result.accountNumber} created successfully!`;
 
             console.log("New account:", result);
 
             form.reset();
 
         } catch (error) {
+
+            console.error("Account creation failed:", error);
 
             message.textContent =
                 error.message || "Unable to create account.";
