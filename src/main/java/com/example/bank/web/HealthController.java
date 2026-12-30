@@ -10,7 +10,7 @@ import java.util.Map;
 @RequestMapping("/api")
 public class HealthController {
 
-    @GetMapping("/health")
+    @GetMapping({"/health", "/v1/health"})
     public Map<String, String> health() {
         return Map.of(
                 "status", "UP",

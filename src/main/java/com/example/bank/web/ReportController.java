@@ -10,13 +10,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/reports")
+@RequestMapping("/api/v1/reports")
 public class ReportController {
 
     private final BankService service;
@@ -29,6 +30,7 @@ public class ReportController {
     // HIGH VALUE ACCOUNTS - PAGINATED
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @GetMapping("/high-value")
     public PageResponse<AccountDto> highValue(
             @RequestParam(defaultValue = "0") double threshold,
@@ -61,6 +63,7 @@ public class ReportController {
     // TOTAL BALANCE BY ACCOUNT TYPE
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @GetMapping("/totals-by-type")
     public Map<AccountType, Double> totalsByType() {
         return service.getTotalBalanceByAccountType();
@@ -70,6 +73,7 @@ public class ReportController {
     // TOTAL DEPOSITS BY ACCOUNT TYPE
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @GetMapping("/deposits-by-type")
     public Map<AccountType, Double> depositsByType() {
         return service.getTotalDepositsByAccountType();
@@ -80,6 +84,7 @@ public class ReportController {
     // Supports legacy ?n=3 and pagination
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @GetMapping("/top-transactions")
     public Object topTransactions(
             @RequestParam(required = false) Integer n,
@@ -130,6 +135,7 @@ public class ReportController {
     // TOP CUSTOMERS
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @GetMapping("/top-customers")
     public List<String> topCustomers(
             @RequestParam(defaultValue = "5") int n) {

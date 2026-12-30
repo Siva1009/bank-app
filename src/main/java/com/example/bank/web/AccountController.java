@@ -17,12 +17,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping("/api/v1/accounts")
 public class AccountController {
 
     private final BankService service;
@@ -127,6 +128,7 @@ public class AccountController {
     // OPEN NEW ACCOUNT
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @PostMapping
     public ResponseEntity<AccountDto> open(
             @Valid @RequestBody OpenAccountRequest req) {
@@ -171,6 +173,7 @@ public class AccountController {
     // UPDATE ACCOUNT - PATCH
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @PatchMapping("/{number}")
     public AccountDto update(
             @PathVariable String number,
@@ -187,6 +190,7 @@ public class AccountController {
     // DELETE ACCOUNT
     // =====================================================
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{number}")
     public ResponseEntity<Void> delete(
             @PathVariable String number)
@@ -201,6 +205,7 @@ public class AccountController {
     // APPLY INTEREST
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @PostMapping("/{number}/interest")
     public AccountDto applyInterest(
             @PathVariable String number)

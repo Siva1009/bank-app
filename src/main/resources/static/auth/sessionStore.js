@@ -1,5 +1,5 @@
 /* =========================================
-   PHASE 7 - SESSION STORE
+   PHASE 11 - JWT SESSION STORE
    Authentication + Role Management
    ========================================= */
 
@@ -40,8 +40,17 @@ export const sessionStore = {
         );
     },
 
+    getToken() {
+        return this.get()?.token || null;
+    },
+
     isAuthenticated() {
-        return !!this.get()?.customer;
+        const session = this.get();
+
+        return !!(
+            session?.token &&
+            session?.customer
+        );
     },
 
     getCustomer() {
