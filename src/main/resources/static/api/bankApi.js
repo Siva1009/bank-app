@@ -1,4 +1,5 @@
 import MOCK_DB from "../js/fixtures.js";
+import { sessionStore } from "../auth/sessionStore.js";
 
 "use strict";
 
@@ -6,12 +7,12 @@ import MOCK_DB from "../js/fixtures.js";
 // CONFIGURATION
 // =========================================
 
-const API_BASE = "/api";
+const API_BASE = "/api/v1";
 
 const API_MODE =
     new URLSearchParams(location.search).get("mode") ||
     localStorage.getItem("API_MODE") ||
-    "mock";
+    "live";
 
 const API_DEBUG = localStorage.getItem("API_DEBUG") === "1";
 
@@ -58,11 +59,46 @@ function fail(code, message, field = null, status = 400) {
     throw new ApiError(code, message, field, status);
 }
 
+function sanitizeLogData(value) {
+    const sensitiveKeys = new Set([
+        "password",
+        "token",
+        "authorization",
+        "setupkey",
+        "secret",
+        "apikey",
+        "refreshtoken"
+    ]);
+
+    if (Array.isArray(value)) {
+        return value.map(sanitizeLogData);
+    }
+
+    if (value && typeof value === "object") {
+        return Object.fromEntries(
+            Object.entries(value).map(([key, item]) => {
+                const normalizedKey = key
+                    .toLowerCase()
+                    .replace(/[-_]/g, "");
+
+                return [
+                    key,
+                    sensitiveKeys.has(normalizedKey)
+                        ? "[REDACTED]"
+                        : sanitizeLogData(item)
+                ];
+            })
+        );
+    }
+
+    return value;
+}
+
 function log(direction, method, path, data) {
     if (API_DEBUG || API_MODE === "live") {
         console.log(
             `[api:${API_MODE}] ${direction} ${method} ${path}`,
-            data || ""
+            sanitizeLogData(data) || ""
         );
     }
 }
@@ -654,7 +690,7 @@ export async function request(
     headers = {},
     preservePage = false
 ) {
-    log("→", method, path, body);
+    log("->", method, path, body);
 
     try {
         let result;
@@ -670,13 +706,23 @@ export async function request(
                 body,
                 headers
             );
+
         } else if (API_MODE === "live") {
+
+            const token = sessionStore.getToken();
+
+            const requestHeaders = {
+                "Content-Type": "application/json",
+                ...headers
+            };
+
+            if (token && !requestHeaders.Authorization) {
+                requestHeaders.Authorization = `Bearer ${token}`;
+            }
+
             const response = await fetch(API_BASE + path, {
                 method,
-                headers: {
-                    "Content-Type": "application/json",
-                    ...headers
-                },
+                headers: requestHeaders,
                 body: body
                     ? JSON.stringify(body)
                     : undefined
@@ -685,6 +731,16 @@ export async function request(
             const data = await response
                 .json()
                 .catch(() => ({}));
+
+            if (response.status === 401
+                    && !path.startsWith("/auth/")) {
+
+                sessionStore.clear();
+
+                if (window.location.hash !== "#/login") {
+                    window.location.hash = "#/login";
+                }
+            }
 
             if (!response.ok) {
                 fail(
@@ -698,16 +754,19 @@ export async function request(
             result = preservePage
                 ? data
                 : unwrapPageResponse(data);
+
         } else {
             throw new Error(
                 "Invalid API_MODE: " + API_MODE
             );
         }
 
-        log("←", method, path, result);
+        log("<-", method, path, result);
 
         return clone(result);
+
     } catch (error) {
+
         log("ERROR", method, path, error.message);
 
         if (error instanceof ApiError) {
@@ -722,7 +781,6 @@ export async function request(
         );
     }
 }
-
 // =========================================
 // PUBLIC BANK API
 // =========================================
@@ -736,6 +794,9 @@ export const bankApi = {
     // AUTHENTICATION
     login: body =>
         request("POST", "/auth/login", body),
+
+    register: body =>
+        request("POST", "/auth/register", body),
 
     // ACCOUNTS
     getAccounts: () =>
@@ -794,11 +855,38 @@ export const bankApi = {
     createAccount: body =>
         request("POST", "/accounts", body),
 
-    updateAccount: body =>
-        request("PUT", "/accounts/update", body),
+    updateAccount: body => {
+        if (API_MODE === "mock") {
+            return request("PUT", "/accounts/update", body);
+        }
 
-    closeAccount: body =>
-        request("POST", "/accounts/close", body),
+        throw new ApiError(
+            "UNSUPPORTED_OPERATION",
+            "Account nickname updates are not supported by the live backend.",
+            "nickname",
+            501
+        );
+    },
+
+    closeAccount: body => {
+        if (API_MODE === "mock") {
+            return request("POST", "/accounts/close", body);
+        }
+
+        if (!body?.accountNumber) {
+            throw new ApiError(
+                "VALIDATION_ERROR",
+                "Account number is required",
+                "accountNumber",
+                400
+            );
+        }
+
+        return request(
+            "DELETE",
+            "/accounts/" + encodeURIComponent(body.accountNumber)
+        );
+    },
 
     getAccount: number =>
         request(

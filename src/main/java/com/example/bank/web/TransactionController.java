@@ -12,16 +12,17 @@ import com.example.bank.web.dto.*;
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/transactions")
+@RequestMapping("/api/v1/transactions")
 public class TransactionController {
 
     private static final String TRANSFER_ENDPOINT =
-            "/api/transactions/transfer";
+            "/api/v1/transactions/transfer";
 
     private final BankService service;
     private final IdempotencyService idempotencyService;
@@ -38,6 +39,7 @@ public class TransactionController {
     // DEPOSIT
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @PostMapping("/deposit")
     public TransactionResult deposit(
             @Valid @RequestBody DepositRequest req)
@@ -61,6 +63,7 @@ public class TransactionController {
     // WITHDRAW
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER')")
     @PostMapping("/withdraw")
     public TransactionResult withdraw(
             @Valid @RequestBody WithdrawRequest req)
@@ -84,6 +87,7 @@ public class TransactionController {
     // TRANSFER WITH PERSISTED IDEMPOTENCY
     // =====================================================
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TELLER', 'CUSTOMER')")
     @PostMapping("/transfer")
     public TransferResult transfer(
             @RequestHeader("Idempotency-Key") String idempotencyKey,
