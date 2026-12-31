@@ -1,0 +1,91 @@
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: bank-db
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: bank
+      MYSQL_USER: ${BANK_DB_USER:?Set BANK_DB_USER in .env}
+      MYSQL_PASSWORD: ${BANK_DB_PASSWORD:?Set BANK_DB_PASSWORD in .env}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+    networks:
+      - bank-network
+
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: bank-api
+    restart: unless-stopped
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+      BANK_DB_URL: jdbc:mysql://db:3306/bank?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      BANK_DB_USER: ${BANK_DB_USER:?Set BANK_DB_USER in .env}
+      BANK_DB_PASSWORD: ${BANK_DB_PASSWORD:?Set BANK_DB_PASSWORD in .env}
+
+      BANK_JWT_SECRET: ${BANK_JWT_SECRET:?Set BANK_JWT_SECRET in .env}
+      BANK_PASSWORD_SETUP_KEY: ${BANK_PASSWORD_SETUP_KEY:?Set BANK_PASSWORD_SETUP_KEY in .env}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl --fail --silent http://localhost:8080/actuator/health || exit 1
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+    networks:
+      - bank-network
+
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+
+    container_name: bank-web
+    restart: unless-stopped
+
+    ports:
+      - "8000:80"
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    networks:
+      - bank-network
+
+
+volumes:
+  mysql_data:
+
+
+networks:
+  bank-network:
+    driver: bridge
